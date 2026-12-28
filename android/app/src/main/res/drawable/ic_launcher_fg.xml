@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer gauge track -->
+    <path
+        android:pathData="M28,74 A33,33 0 1,1 80,74"
+        android:strokeColor="#1E293B"
+        android:strokeWidth="8"
+        android:strokeLineCap="round" />
+    <!-- Glowing cyan active arc -->
+    <path
+        android:pathData="M28,74 A33,33 0 1,1 74,31"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="8"
+        android:strokeLineCap="round" />
+    <!-- Redline accent -->
+    <path
+        android:pathData="M79,38 A33,33 0 0,1 80,74"
+        android:strokeColor="#EF4444"
+        android:strokeWidth="8"
+        android:strokeLineCap="round" />
+    <!-- Needle -->
+    <path
+        android:pathData="M54,54 L70,38"
+        android:strokeColor="#F8FAFC"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+    <!-- Center hub -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,48 A6,6 0 1,1 53.99,48 Z" />
+    <!-- Subtle bottom bar -->
+    <path
+        android:pathData="M39,80 L69,80"
+        android:strokeColor="#22C55E"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+</vector>
