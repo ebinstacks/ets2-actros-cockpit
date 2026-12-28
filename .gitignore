@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.log
+server/config.json
+
+# ETS2 extracted game data & generated caches (users generate from their own copy of ETS2)
+downloads/
+server/graph/
+server/ets2_router.pkl
+server/cities.json
+server/tile_cache/
+server/tile_cache_alpha/
+server/tile_cache_actros/
+server/tile_cache_v162/
+
+# Android / Gradle build outputs
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
