@@ -74,157 +74,137 @@ html, body {
   gap: 6px;
 }
 
-/* ---------------- TOP BAR ---------------- */
+/* ---------------- TOP BAR (Exact Reference Blueprint Layout) ---------------- */
 .topbar {
   height: 36px;
   min-height: 36px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0 10px;
+  background: rgba(6, 12, 22, 0.92);
+  border: none;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 0;
+  padding: 0 8px;
   gap: 8px;
 }
 
-.tb-left, .tb-center, .tb-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.tb-center {
-  flex: 1;
-  justify-content: center;
-}
+.tb-left { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; }
+.tb-center { display: flex; align-items: center; justify-content: center; }
+.tb-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 
 .conn-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  background: rgba(239, 68, 68, 0.16);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: rgba(239, 68, 68, 0.12);
   border: 1px solid rgba(239, 68, 68, 0.45);
   color: #fca5a5;
   cursor: pointer;
+  white-space: nowrap;
 }
-.conn-pill.live {
-  background: rgba(34, 197, 94, 0.15);
-  border-color: rgba(34, 197, 94, 0.45);
-  color: #86efac;
-}
-.conn-pill.demo {
-  background: rgba(245, 158, 11, 0.18);
-  border-color: rgba(245, 158, 11, 0.5);
-  color: #fcd34d;
-}
-.conn-pill.wait {
-  background: rgba(56, 189, 248, 0.16);
+.conn-pill.live, .conn-pill.demo {
+  background: rgba(14, 165, 233, 0.12);
   border-color: rgba(56, 189, 248, 0.45);
   color: #7dd3fc;
 }
+.conn-pill.wait {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #7dd3fc;
+}
 .dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 8px currentColor;
 }
-.truck-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: #cbd5e1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 150px;
-}
-
-.blinker-arrow {
-  width: 30px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  color: rgba(148, 163, 184, 0.25);
-  transition: color 0.06s, filter 0.06s;
-}
-.blinker-arrow svg { width: 22px; height: 22px; fill: currentColor; }
-.blinker-arrow.on {
-  color: #22c55e;
-  filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.9));
-}
-
-.speed-sign {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #f8fafc;
-  border: 3px solid #dc2626;
-  color: #0f172a;
-  font-size: 12px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
-  opacity: 0.25;
-}
-.speed-sign.active { opacity: 1; }
-.speed-sign.over {
-  animation: pulseSign 0.6s infinite alternate;
-  box-shadow: 0 0 14px rgba(239, 68, 68, 0.9);
-}
-@keyframes pulseSign { from { transform: scale(1); } to { transform: scale(1.1); } }
+.truck-label, .blinker-arrow, .speed-sign { display: none; }
 
 .tab-group {
   display: flex;
-  background: rgba(2, 6, 23, 0.7);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 2px;
-  gap: 2px;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  gap: 0;
+}
+.tab-sep {
+  width: 1px;
+  height: 12px;
+  background: rgba(148, 163, 184, 0.24);
+  margin: 0 3px;
+  flex-shrink: 0;
 }
 .tab-btn {
+  position: relative;
   border: none;
   background: transparent;
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  padding: 4px 10px;
-  border-radius: 6px;
+  color: rgba(148, 163, 184, 0.78);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 7px 11px;
+  border-radius: 0;
   cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease;
 }
 .tab-btn.active {
-  background: var(--accent);
-  color: #030712;
-  box-shadow: 0 0 10px var(--accent-glow);
+  background: transparent;
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: none;
+}
+.tab-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: -2px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #22d3ee 0%, #10b981 55%, #f59e0b 100%);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.65);
 }
 
 .icon-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.04);
+  width: 26px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(15, 23, 42, 0.55);
   color: #cbd5e1;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 .icon-btn:active { transform: scale(0.93); }
-.icon-btn.active { border-color: var(--warn); color: var(--warn); background: rgba(245,158,11,0.14); }
-.icon-btn.demo-btn { width: auto; padding: 0 9px; font-size: 10px; letter-spacing: 0.05em; }
-.ping-txt { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+.icon-btn.active { border-color: #38bdf8; color: #7dd3fc; background: rgba(14, 165, 233, 0.18); }
+.icon-btn.demo-btn { width: auto; padding: 0 8px; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; }
+.ping-txt {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-variant-numeric: tabular-nums;
+  min-width: 36px;
+  text-align: center;
+}
 
 /* ---------------- VIEWS ---------------- */
 .view {
@@ -419,10 +399,10 @@ html, body {
 .actros-metrics {
   position: absolute;
   bottom: 4px;
-  left: 16px;
-  right: 16px;
+  left: 10px;
+  right: 10px;
   display: flex;
-  gap: 12px;
+  gap: 8px;
   z-index: 4;
 }
 .actros-metric {
@@ -1495,6 +1475,807 @@ html, body {
 .switch-grid .cbtn svg { width: 26px; height: 26px; }
 .switch-grid .cbtn .lbl { font-size: 10.5px; }
 
+/* ---------------- DAMAGE ANALYSIS VIEW ---------------- */
+.dmg-tab-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-left: 4px;
+  vertical-align: middle;
+  background: transparent;
+}
+.dmg-tab-dot.warn { display: inline-block; background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+.dmg-tab-dot.danger { display: inline-block; background: #ef4444; box-shadow: 0 0 7px #ef4444; animation: hazardFlash 0.55s infinite alternate; }
+.tab-btn.active .dmg-tab-dot.warn, .tab-btn.active .dmg-tab-dot.danger { background: #0f172a; box-shadow: none; }
+
+.dmg-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 152px 1fr 178px;
+  gap: 8px;
+  background: radial-gradient(circle at 50% 45%, #07192d 0%, #030a14 68%, #020409 100%);
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  border-radius: 14px;
+  padding: 7px;
+  overflow: hidden;
+}
+
+/* Shared translucent sapphire-cyan -> emerald -> faint amber gradient side rails (ZERO backdrop blur = zero lag!) */
+.dmg-grail {
+  min-height: 0;
+  position: relative;
+  border-radius: 14px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  background:
+    linear-gradient(168deg, rgba(14, 165, 233, 0.16) 0%, rgba(10, 22, 38, 0.86) 36%, rgba(16, 185, 129, 0.11) 70%, rgba(245, 158, 11, 0.14) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.22), inset 0 -1px 0 rgba(245, 158, 11, 0.24), 0 8px 22px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
+}
+.dmg-grail::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #22d3ee, #10b981, transparent);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* LEFT RAIL: Health Ring + Stats + Live Dynamic Axle Diagram */
+.dmg-ring-wrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dmg-ring-wrap svg { width: 78px; height: 78px; transform: rotate(-90deg); }
+.dmg-ring-center {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+.dmg-ring-center span { font-size: 7px; font-weight: 800; letter-spacing: 0.10em; color: rgba(148, 163, 184, 0.85); }
+.dmg-ring-center b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 16px; font-weight: 800; color: #f8fafc; }
+
+.dmg-stat-rows { display: flex; flex-direction: column; gap: 3px; }
+.dmg-st-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: rgba(203, 213, 225, 0.82);
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+.dmg-st-line b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 10px; color: #f8fafc; }
+.dmg-st-line b.warn { color: #fbbf24; }
+.dmg-st-line b.danger { color: #f87171; }
+.dmg-st-line b.ok { color: #34d399; }
+
+.dmg-axle-box {
+  flex: 1;
+  min-height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 8, 18, 0.44);
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  border-radius: 9px;
+  padding: 3px 4px;
+}
+.dmg-axle-box svg { width: 100%; height: 100%; max-height: 74px; }
+.dmg-axle-cap {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #67e8f9;
+}
+
+/* CENTER: Full-Height 3D Blueprint Laser Thermal Scanner */
+.dmg-scan-stage {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 0;
+  touch-action: none;
+}
+.dmg-ret {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 1.8px solid rgba(34, 211, 238, 0.55);
+  pointer-events: none;
+  z-index: 4;
+}
+.dmg-ret.tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+.dmg-ret.tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
+.dmg-ret.bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
+.dmg-ret.br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+
+.dmg-3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; z-index: 1; }
+.dmg-3d-canvas:active { cursor: grabbing; }
+
+.dmg-callout-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.dmg-callout-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dmg-callout-txt {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.08;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  white-space: nowrap;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
+}
+.dmg-callout-txt span { font-size: 7.5px; font-weight: 800; letter-spacing: 0.08em; color: #cbd5e1; }
+.dmg-callout-txt b { font-size: 11px; font-weight: 900; color: #67e8f9; }
+.dmg-callout-txt.hidden { opacity: 0; }
+.dmg-mini-iso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  opacity: 0.85;
+}
+.dmg-mini-iso svg { height: 28px; width: auto; }
+
+.dmg-stage-top {
+  position: absolute;
+  top: 6px; left: 10px; right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+.dmg-status-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.65);
+  color: #6ee7b7;
+}
+.dmg-status-pill.warn { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.7); color: #fcd34d; }
+.dmg-status-pill.danger { background: rgba(239,68,68,0.22); border-color: #ef4444; color: #fecaca; animation: hazardFlash 0.6s infinite alternate; }
+.dmg-model-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(4, 12, 24, 0.78);
+  border: 1px solid rgba(34, 211, 238, 0.36);
+  color: #67e8f9;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}
+.dmg-lift-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.22);
+  border: 1px solid #22d3ee;
+  color: #67e8f9;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 900;
+  display: none;
+}
+.dmg-lift-badge.show { display: inline-flex; }
+
+.dmg-stage-bot {
+  position: absolute;
+  bottom: 5px; left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+.dmg-bar-sep { width: 1px; height: 11px; background: rgba(148, 163, 184, 0.28); margin: 0 2px; }
+.dmg-3d-bar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: rgba(7, 15, 28, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.30);
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+.dmg-cam-btn {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dmg-cam-btn.active {
+  background: rgba(56, 189, 248, 0.20);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+}
+
+/* RIGHT RAIL: Design 4 Technical Tiles + Design 5 Sparklines & Thermal Scale */
+.dmg-rt-sec { display: flex; flex-direction: column; gap: 2px; }
+.dmg-rt-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(203, 213, 225, 0.78);
+}
+.dmg-rt-lbl b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: #f8fafc; font-size: 8.5px; }
+.dmg-bal-track {
+  position: relative;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.20);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.dmg-bal-pip {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: #67e8f9;
+  transform: translateX(-50%);
+  box-shadow: 0 0 6px #22d3ee;
+}
+.dmg-brake-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0ea5e9 0%, #10b981 35%, #f59e0b 70%, #ef4444 100%);
+  overflow: hidden;
+  position: relative;
+}
+.dmg-brake-mask {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  background: rgba(6, 12, 24, 0.80);
+  width: 70%;
+  transition: width 0.2s ease;
+}
+
+.dmg-st-line.hot {
+  border-left: 2.5px solid #f59e0b;
+  padding-left: 6px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.16) 0%, transparent 100%);
+  border-radius: 3px;
+}
+.dmg-torque-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(2, 8, 18, 0.36);
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  border-radius: 8px;
+  padding: 5px 7px;
+}
+.dmg-torque-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(203, 213, 225, 0.78);
+}
+.dmg-torque-head b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: #67e8f9; font-size: 8px; }
+.dmg-torque-gfx {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.dmg-torque-gfx svg.dial { width: 42px; height: 28px; flex-shrink: 0; }
+.dmg-torque-gfx svg.shaft { width: 92px; height: 28px; flex: 1; }
+
+.dmg-spark-list { display: flex; flex-direction: column; gap: 3px; }
+.dmg-srow-top {
+  display: grid;
+  grid-template-columns: 1fr auto 36px;
+  align-items: center;
+  gap: 5px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #e2e8f0;
+}
+.dmg-srow-top b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 9px; }
+.dmg-spark { width: 36px; height: 11px; display: block; }
+.dmg-track { height: 3px; border-radius: 99px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+.dmg-fill { height: 100%; border-radius: 99px; background: #0ea5e9; transition: width 0.12s linear, background 0.12s linear; }
+
+.dmg-heat-scale { display: flex; flex-direction: column; gap: 2px; }
+.dmg-heat-bar {
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0ea5e9 0%, #10b981 18%, #84cc16 34%, #f59e0b 54%, #f97316 76%, #ef4444 100%);
+}
+.dmg-heat-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 7.2px;
+  color: rgba(148, 163, 184, 0.78);
+}
+
+.dmg-actions { display: grid; grid-template-columns: 0.72fr 1.28fr; gap: 5px; }
+.dmg-actions .mini-pill {
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  padding: 0 6px;
+}
+.dmg-actions .mini-pill.service-btn {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  color: #090d16;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.32);
+}
+
+/* ---------------- MEDIA & RADIO VIEW ---------------- */
+.media-tab-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-left: 4px;
+  vertical-align: middle;
+  background: transparent;
+}
+.media-tab-dot.playing { display: inline-block; background: #22d3ee; box-shadow: 0 0 6px #22d3ee; animation: mediaPulse 1.1s infinite alternate; }
+.tab-btn.active .media-tab-dot.playing { background: #0f172a; box-shadow: none; animation: none; }
+@keyframes mediaPulse { from { opacity: 0.45; transform: scale(0.85); } to { opacity: 1; transform: scale(1.1); } }
+
+#viewMedia {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(circle at 22% 28%, #1e2954 0%, #10162d 48%, #090d1a 100%);
+}
+.media-bg-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) saturate(1.65) brightness(0.72);
+  transform: scale(1.18);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.6s ease;
+}
+.media-bg-art.show { opacity: 0.85; }
+.media-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(10, 14, 30, 0.28) 0%, rgba(12, 14, 28, 0.44) 55%, rgba(6, 9, 18, 0.68) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.media-layout {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 296px;
+  align-items: stretch;
+  gap: 22px;
+  padding: 18px 22px 16px 26px;
+}
+
+/* LEFT: Borderless Full-Bleed Album Hero + Bold Title + Scrubber */
+.media-stage-left {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.media-art-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.media-art-box {
+  position: relative;
+  height: 100%;
+  max-height: 178px;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  background: radial-gradient(circle at 35% 28%, rgba(56, 189, 248, 0.26) 0%, rgba(15, 23, 42, 0.85) 68%, #070b14 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.media-art-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.02) 40%, transparent 60%);
+  pointer-events: none;
+  z-index: 2;
+}
+.media-art-box.playing {
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.65), 0 0 32px rgba(125, 211, 252, 0.18);
+}
+.media-art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 1;
+}
+.media-art-img.show { opacity: 1; }
+.media-eq-fallback {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 52px;
+}
+.media-eq-fallback span {
+  width: 7px;
+  height: 14px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.72);
+  opacity: 0.42;
+  transition: height 0.2s ease, opacity 0.2s ease;
+}
+.media-art-box.playing .media-eq-fallback span {
+  opacity: 0.95;
+  animation: eqBounce 0.9s ease-in-out infinite alternate;
+}
+.media-art-box.playing .media-eq-fallback span:nth-child(2) { animation-delay: 0.18s; animation-duration: 0.72s; }
+.media-art-box.playing .media-eq-fallback span:nth-child(3) { animation-delay: 0.34s; animation-duration: 1.05s; }
+.media-art-box.playing .media-eq-fallback span:nth-child(4) { animation-delay: 0.12s; animation-duration: 0.8s; }
+.media-art-box.playing .media-eq-fallback span:nth-child(5) { animation-delay: 0.42s; animation-duration: 0.95s; }
+@keyframes eqBounce {
+  0% { height: 12px; }
+  50% { height: 32px; }
+  100% { height: 50px; }
+}
+
+.media-meta-stack {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.media-source-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 2px;
+}
+.media-app-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: rgba(255,255,255,0.88);
+  text-transform: uppercase;
+}
+.media-state-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: rgba(255,255,255,0.10);
+  color: rgba(255,255,255,0.68);
+}
+.media-state-pill.playing { background: rgba(34,197,94,0.24); color: #86efac; }
+.media-state-pill.paused { background: rgba(245,158,11,0.24); color: #fcd34d; }
+
+.media-track {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+.media-artist {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.media-album {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.48);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.media-bar-track {
+  position: relative;
+  height: 5px;
+  width: 100%;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: visible;
+}
+.media-bar-fill {
+  position: relative;
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: #ffffff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+  transition: width 0.35s linear;
+}
+.media-bar-fill::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+.media-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+
+/* RIGHT: Single Frosted Apple CarPlay Glass Card */
+.media-glass-panel {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border-radius: 22px;
+  padding: 16px 18px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.media-transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding-top: 2px;
+}
+.mbtn {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.08s ease, opacity 0.15s, background 0.15s;
+}
+.mbtn:active { transform: scale(0.90); }
+.mbtn.skip {
+  width: 44px;
+  height: 44px;
+  color: rgba(255, 255, 255, 0.92);
+}
+.mbtn.skip:active { background: rgba(255, 255, 255, 0.14); }
+.mbtn.skip svg { width: 28px; height: 28px; fill: currentColor; }
+.mbtn.play {
+  width: 62px;
+  height: 62px;
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+}
+.mbtn.play svg { width: 30px; height: 30px; fill: currentColor; }
+
+/* Apple-style Horizontal PC Volume Slider */
+.media-vol-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+}
+.media-vol-icon {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.80);
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.media-vol-icon.muted { color: #fca5a5; }
+.media-vol-icon svg { width: 18px; height: 18px; fill: currentColor; }
+.media-vol-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  outline: none;
+  cursor: pointer;
+}
+.media-vol-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+/* Compact 2-Row Recent History (matches Design 2 right-panel list) */
+.media-history-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.media-hist-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.56);
+}
+.media-hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.media-hist-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.media-hist-art {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.10);
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 12px;
+  overflow: hidden;
+}
+.media-hist-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media-hist-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.media-hist-meta b {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.media-hist-meta span {
+  font-size: 9.5px;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-radio-btn {
+  align-self: center;
+  height: 30px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.media-radio-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.22); }
+.media-radio-btn svg { width: 13px; height: 13px; fill: currentColor; }
+  border-radius: 10px;
+  border: 1px solid rgba(56,189,248,0.55);
+  background: rgba(56,189,248,0.14);
+  color: #7dd3fc;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.media-radio-btn:active { transform: scale(0.95); }
+.media-radio-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
 /* ---------------- SETTINGS MODAL ---------------- */
 .modal-backdrop {
   position: fixed;
@@ -1638,7 +2419,7 @@ html, body {
 </head>
 <body data-theme="cyan">
 <div class="app">
-  <!-- TOP STATUS BAR -->
+  <!-- TOP STATUS BAR (Exact Reference Blueprint Arrangement) -->
   <header class="topbar">
     <div class="tb-left">
       <div class="conn-pill" id="connPill" onclick="openSettings()">
@@ -1649,22 +2430,25 @@ html, body {
     </div>
 
     <div class="tb-center">
-      <div class="blinker-arrow" id="topBlinkL">
-        <svg viewBox="0 0 24 24"><path d="M14 4L4 12l10 8v-5h6V9h-6V4z"/></svg>
-      </div>
+      <div class="blinker-arrow" id="topBlinkL"><svg viewBox="0 0 24 24"><path d="M14 4L4 12l10 8v-5h6V9h-6V4z"/></svg></div>
       <div class="speed-sign" id="speedSign">--</div>
-      <div class="blinker-arrow" id="topBlinkR">
-        <svg viewBox="0 0 24 24"><path d="M10 4v5H4v6h6v5l10-8-10-8z"/></svg>
+      <div class="blinker-arrow" id="topBlinkR"><svg viewBox="0 0 24 24"><path d="M10 4v5H4v6h6v5l10-8-10-8z"/></svg></div>
+      <div class="tab-group">
+        <button class="tab-btn active" id="tabCockpit" onclick="switchTab('cockpit')">COCKPIT</button>
+        <span class="tab-sep"></span>
+        <button class="tab-btn" id="tabMap" onclick="switchTab('map')">MAP</button>
+        <span class="tab-sep"></span>
+        <button class="tab-btn" id="tabRear" onclick="switchTab('rear')">REAR</button>
+        <span class="tab-sep"></span>
+        <button class="tab-btn" id="tabDamage" onclick="switchTab('damage')">DMG<span class="dmg-tab-dot" id="dmgTabDot"></span></button>
+        <span class="tab-sep"></span>
+        <button class="tab-btn" id="tabMedia" onclick="switchTab('media')">MEDIA<span class="media-tab-dot" id="mediaTabDot"></span></button>
+        <span class="tab-sep"></span>
+        <button class="tab-btn" id="tabSwitches" onclick="switchTab('switches')">CTRL</button>
       </div>
     </div>
 
     <div class="tb-right">
-      <div class="tab-group">
-        <button class="tab-btn active" id="tabCockpit" onclick="switchTab('cockpit')">COCKPIT</button>
-        <button class="tab-btn" id="tabMap" onclick="switchTab('map')">MAP</button>
-        <button class="tab-btn" id="tabRear" onclick="switchTab('rear')">REAR</button>
-        <button class="tab-btn" id="tabSwitches" onclick="switchTab('switches')">CTRL</button>
-      </div>
       <button class="icon-btn demo-btn" id="demoBtn" title="Demo Mode" onclick="toggleDemo()">DEMO</button>
       <span class="ping-txt" id="pingTxt">--ms</span>
       <button class="icon-btn" onclick="openSettings()" title="Settings">⚙</button>
@@ -1707,8 +2491,12 @@ html, body {
         </div>
         <div class="actros-metrics">
           <div class="actros-metric">
-            <div class="actros-metric-top"><span>AIR</span><span id="airTxt">-- PSI</span></div>
+            <div class="actros-metric-top"><span>AIR</span><span id="airTxt">-- bar</span></div>
             <div class="actros-mtrack"><div class="actros-mfill" id="airBar" style="width:0%"></div></div>
+          </div>
+          <div class="actros-metric">
+            <div class="actros-metric-top"><span>BRK</span><span id="brkPsiTxt">0.0 bar</span></div>
+            <div class="actros-mtrack"><div class="actros-mfill" id="brkPsiBar" style="width:0%;background:#f59e0b"></div></div>
           </div>
           <div class="actros-metric">
             <div class="actros-metric-top"><span>TEMP</span><span id="tempTxt">-- °C</span></div>
@@ -1944,6 +2732,220 @@ html, body {
       <button class="cbtn" onclick="tap('screenshot')"><span class="key">F10</span><span class="lbl">Screenshot</span><span class="led"></span></button>
     </div>
   </section>
+
+  <!-- DAMAGE ANALYSIS VIEW: Symmetrical Gradient-Rail 4+5 CAD Blueprint + F1 Thermal -->
+  <section class="view" id="viewDamage">
+    <div class="dmg-layout">
+      <!-- LEFT GRADIENT RAIL: Health Ring + Stats + Live Dynamic Axle Diagram -->
+      <div class="dmg-grail">
+        <div class="dmg-ring-wrap">
+          <svg viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="dmgHealthGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="55%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6"/>
+            <circle id="dmgHealthRing" cx="40" cy="40" r="32" fill="none" stroke="url(#dmgHealthGrad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="201.1" stroke-dashoffset="0"/>
+          </svg>
+          <div class="dmg-ring-center">
+            <span>HEALTH</span>
+            <b id="dmgHealthVal">100%</b>
+          </div>
+        </div>
+
+        <div class="dmg-stat-rows">
+          <div class="dmg-st-line hot"><span>MAX WEAR</span><b id="dmgMaxVal" class="warn">0.0%</b></div>
+          <div class="dmg-st-line"><span>DELTA</span><b id="dmgSessionVal" class="ok">+0.0%</b></div>
+          <div class="dmg-st-line"><span>CAB INTEGRITY</span><b id="dmgCabInt">100%</b></div>
+          <div class="dmg-st-line"><span>TRAILER STRUC</span><b id="dmgTrlStruc">—</b></div>
+        </div>
+
+        <div class="dmg-axle-box">
+          <svg id="miniAxleSvg" viewBox="0 0 90 100"></svg>
+          <span class="dmg-axle-cap" id="dmgAxleCap">6×2 · 6 WHL</span>
+        </div>
+      </div>
+
+      <!-- CENTER: Full-Height 3D Blueprint Laser Thermal Scanner Viewport -->
+      <div class="dmg-scan-stage">
+        <span class="dmg-ret tl"></span>
+        <span class="dmg-ret tr"></span>
+        <span class="dmg-ret bl"></span>
+        <span class="dmg-ret br"></span>
+
+        <canvas id="dmg3dCanvas" class="dmg-3d-canvas"></canvas>
+
+        <div class="dmg-callout-layer">
+          <svg class="dmg-callout-svg" id="dmgCalloutSvg"></svg>
+          <div class="dmg-callout-txt hidden" id="coEng"><span>ENGINE</span><b>0%</b></div>
+          <div class="dmg-callout-txt hidden" id="coWhl"><span>WHEELS</span><b>0%</b></div>
+          <div class="dmg-callout-txt hidden" id="coTrl"><span>TRAILER</span><b>0%</b></div>
+        </div>
+
+        <div class="dmg-stage-top">
+          <span class="dmg-status-pill" id="dmgStatusPill">EXCELLENT</span>
+          <span class="dmg-lift-badge" id="dmgLiftBadge">AXLE UP</span>
+          <span class="dmg-model-badge" id="dmgModelBadge">SCANIA · 3D</span>
+        </div>
+
+        <div class="dmg-stage-bot">
+          <div class="dmg-3d-bar">
+            <button class="dmg-cam-btn active" onclick="setDmgCam('iso',this)">ISO</button>
+            <span class="dmg-bar-sep"></span>
+            <button class="dmg-cam-btn" onclick="setDmgCam('front',this)">FRONT</button>
+            <span class="dmg-bar-sep"></span>
+            <button class="dmg-cam-btn" onclick="setDmgCam('side',this)">SIDE</button>
+            <span class="dmg-bar-sep"></span>
+            <button class="dmg-cam-btn" onclick="setDmgCam('rear',this)">REAR</button>
+            <span class="dmg-bar-sep"></span>
+            <button class="dmg-cam-btn active" id="btnDmgXray" onclick="toggleDmgXray()">X-RAY</button>
+            <span class="dmg-bar-sep"></span>
+            <button class="dmg-cam-btn active" id="btnDmgScan" onclick="toggleDmgScan()">SCAN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT GRADIENT RAIL: Exact Reference Tile Arrangement -->
+      <div class="dmg-grail">
+        <div class="dmg-rt-sec">
+          <div class="dmg-rt-lbl"><span>AXLE LOAD BALANCING</span></div>
+          <div class="dmg-bal-track"><div class="dmg-bal-pip" id="dmgLoadPip"></div></div>
+        </div>
+
+        <div class="dmg-rt-sec">
+          <div class="dmg-rt-lbl"><span>BRAKE TEMP: <b id="dmgBrakeTxt">42°C</b></span></div>
+          <div class="dmg-brake-bar"><div class="dmg-brake-mask" id="dmgBrakeMask"></div></div>
+        </div>
+
+        <div class="dmg-torque-row">
+          <div class="dmg-torque-head"><span>CHASSIS TORQUE</span><b id="dmgTorqueVal">0 RPM</b></div>
+          <div class="dmg-torque-gfx">
+            <svg class="dial" viewBox="0 0 46 30">
+              <path d="M5,26 A18,18 0 0,1 41,26" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="4" stroke-linecap="round"/>
+              <path id="dmgTorqueArc" d="M5,26 A18,18 0 0,1 23,8" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <svg class="shaft" viewBox="0 0 92 28" fill="none">
+              <line x1="16" y1="14" x2="76" y2="14" stroke="#38bdf8" stroke-width="1.6"/>
+              <line x1="16" y1="6" x2="16" y2="22" stroke="#67e8f9" stroke-width="1.5"/>
+              <line x1="76" y1="6" x2="76" y2="22" stroke="#67e8f9" stroke-width="1.5"/>
+              <rect x="10" y="2" width="6" height="9" rx="1.5" stroke="#38bdf8" stroke-width="1.1"/>
+              <rect x="10" y="17" width="6" height="9" rx="1.5" stroke="#38bdf8" stroke-width="1.1"/>
+              <rect x="76" y="2" width="6" height="9" rx="1.5" stroke="#38bdf8" stroke-width="1.1"/>
+              <rect x="76" y="17" width="6" height="9" rx="1.5" stroke="#38bdf8" stroke-width="1.1"/>
+              <circle cx="46" cy="14" r="3.5" stroke="#10b981" stroke-width="1.3"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="dmg-spark-list">
+          <div><div class="dmg-srow-top"><span>TIRES</span><b id="pctWheels">0.0%</b><svg class="dmg-spark" viewBox="0 0 42 12"><polyline id="spkWheels" fill="none" stroke="#0ea5e9" stroke-width="1.5" points="0,11 42,11"/></svg></div><div class="dmg-track"><div class="dmg-fill" id="barWheels" style="width:0%"></div></div></div>
+          <div><div class="dmg-srow-top"><span>ENGINE</span><b id="pctEngine">0.0%</b><svg class="dmg-spark" viewBox="0 0 42 12"><polyline id="spkEngine" fill="none" stroke="#0ea5e9" stroke-width="1.5" points="0,11 42,11"/></svg></div><div class="dmg-track"><div class="dmg-fill" id="barEngine" style="width:0%"></div></div></div>
+          <div id="rowTrailer"><div class="dmg-srow-top"><span>TRAILER</span><b id="pctTrailer">0.0%</b><svg class="dmg-spark" viewBox="0 0 42 12"><polyline id="spkTrailer" fill="none" stroke="#0ea5e9" stroke-width="1.5" points="0,11 42,11"/></svg></div><div class="dmg-track"><div class="dmg-fill" id="barTrailer" style="width:0%"></div></div></div>
+        </div>
+
+        <div class="dmg-mini-iso">
+          <svg viewBox="0 0 110 42" fill="none">
+            <path d="M12,28 L12,18 L24,13 L30,13 L30,28 Z" stroke="#38bdf8" stroke-width="1.2" opacity="0.8"/>
+            <path d="M32,26 L32,8 L96,5 L96,24 Z" stroke="#22d3ee" stroke-width="1.1" opacity="0.65"/>
+            <circle cx="22" cy="31" r="4" stroke="#f59e0b" stroke-width="1.4"/>
+            <circle cx="42" cy="31" r="4" stroke="#f59e0b" stroke-width="1.4"/>
+            <circle cx="72" cy="29" r="3.4" stroke="#4ade80" stroke-width="1.3"/>
+            <circle cx="81" cy="29" r="3.4" stroke="#4ade80" stroke-width="1.3"/>
+            <circle cx="90" cy="29" r="3.4" stroke="#4ade80" stroke-width="1.3"/>
+          </svg>
+        </div>
+
+        <div class="dmg-heat-scale">
+          <div class="dmg-heat-bar"></div>
+          <div class="dmg-heat-ticks"><span>0%</span><span>THERMAL</span><span>50%</span></div>
+        </div>
+
+        <div class="dmg-actions">
+          <button class="mini-pill" onclick="resetDmgSession()">RESET Δ</button>
+          <button class="mini-pill service-btn" onclick="tap('service')">SERVICE (F7)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEDIA & RADIO VIEW: Design 2 — Full-Bleed Apple Music CarPlay Stage -->
+  <section class="view" id="viewMedia">
+    <img class="media-bg-art" id="mediaBgArt" alt="" aria-hidden="true">
+    <div class="media-bg-scrim"></div>
+    <div class="media-layout">
+      <!-- Left: Borderless Floating Album Hero + Bold Title + Scrubber -->
+      <div class="media-stage-left">
+        <div class="media-art-row">
+          <div class="media-art-box" id="mediaArtBox">
+            <img class="media-art-img" id="mediaArtImg" alt="Album Art">
+            <div class="media-eq-fallback" id="mediaEqFallback">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="media-meta-stack">
+            <div class="media-source-row">
+              <span class="media-app-badge" id="mediaAppBadge">PC AUDIO</span>
+              <span class="media-state-pill" id="mediaStatePill">IDLE</span>
+            </div>
+            <div class="media-track" id="mediaTrack">No PC media active</div>
+            <div class="media-artist" id="mediaArtist">Play Spotify, YouTube, Brave, or VLC</div>
+            <div class="media-album" id="mediaAlbum"></div>
+          </div>
+        </div>
+
+        <div class="media-progress-wrap">
+          <div class="media-bar-track"><div class="media-bar-fill" id="mediaBarFill"></div></div>
+          <div class="media-times">
+            <span id="mediaPosTxt">0:00</span>
+            <span id="mediaDurTxt">0:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Single Frosted Glass Control Panel -->
+      <div class="media-glass-panel">
+        <div class="media-transport">
+          <button class="mbtn skip" onclick="mediaCmd('prev')" title="Previous Track">
+            <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/></svg>
+          </button>
+          <button class="mbtn play" id="mediaPlayBtn" onclick="mediaCmd('playpause')" title="Play / Pause">
+            <svg id="mediaPlayIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="mbtn skip" onclick="mediaCmd('next')" title="Next Track">
+            <svg viewBox="0 0 24 24"><path d="M16 18h2V6h-2v12zM6 18l8.5-6L6 6v12z"/></svg>
+          </button>
+        </div>
+
+        <div class="media-vol-slider-row">
+          <button class="media-vol-icon" id="mediaMuteBtn" onclick="togglePcMute()" title="Mute PC Audio">
+            <svg id="mediaMuteIcon" viewBox="0 0 24 24"><path d="M18.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM5 9v6h4l5 5V4L9 9H5z"/></svg>
+          </button>
+          <input type="range" min="0" max="100" value="50" class="media-vol-range" id="mediaVolSlider" oninput="onPcVolInput(this.value)" onchange="onPcVolCommit(this.value)">
+          <button class="media-vol-icon" onclick="stepPcVol(6)" title="Volume Up">
+            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          </button>
+        </div>
+
+        <div class="media-history-wrap">
+          <span class="media-hist-lbl">RECENTLY PLAYED</span>
+          <div class="media-hist-list" id="mediaHistList">
+            <div class="media-hist-row">
+              <div class="media-hist-art">♪</div>
+              <div class="media-hist-meta"><b>Ready for PC audio</b><span>History populates as tracks change</span></div>
+            </div>
+          </div>
+        </div>
+
+        <button class="media-radio-btn" onclick="tap('radio')">
+          <svg viewBox="0 0 24 24"><path d="M20 6H8.3l8.26-3.34L15.88 1 3.24 6.15C2.51 6.43 2 7.17 2 8v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-1 14H5a1 1 0 0 1-1-1v-6h16v6a1 1 0 0 1-1 1zm-11-3a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm10-1h-4v-2h4v2z"/></svg>
+          ETS2 RADIO (R)
+        </button>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- SETTINGS MODAL -->
@@ -2002,7 +3004,7 @@ html, body {
     </div>
 
     <div class="info-note">
-      Example PC Wi-Fi: <code>192.168.1.100:18765</code> &nbsp;|&nbsp; USB mode: <code>127.0.0.1:18765</code> (via <code>adb reverse</code>).<br>
+      Default PC Wi-Fi: <code>192.168.1.100:18765</code> &nbsp;|&nbsp; USB mode: <code>127.0.0.1:18765</code> (via <code>adb reverse</code>).<br>
       Start <b>Start-ETS2-Dashboard.bat</b> on your PC, then launch Euro Truck Simulator 2. All button keys match your active ETS2 profile automatically.
     </div>
 
@@ -2034,6 +3036,8 @@ html, body {
 
 <div class="toast" id="toast"></div>
 
+<script src="three.min.js"></script>
+<script src="dmg3d.js"></script>
 <script>
 let activeTab = "cockpit";
 let lastTabBeforeRear = "cockpit";
@@ -3735,7 +4739,19 @@ function renderTelemetry(d) {
   const airBar = document.getElementById("airBar");
   airBar.style.width = `${airPct.toFixed(0)}%`;
   airBar.className = "actros-mfill" + (d.warnAir ? " danger" : "");
-  document.getElementById("airTxt").textContent = `${((d.airPsi || 0) * 0.0689476).toFixed(1)} bar`;
+  const airBarVal = (d.airPsi || 0) * 0.0689476;
+  document.getElementById("airTxt").textContent = `${airBarVal.toFixed(1)} bar`;
+
+  // Live brake application pressure (scales with brake pedal / parking brake against live air reserve!)
+  const brkFactor = d.parkBrake ? 1.0 : Math.max(0, Math.min(1, Number(d.brake || 0)));
+  const brkBarVal = airBarVal * brkFactor;
+  const brkEl = document.getElementById("brkPsiTxt");
+  const brkFill = document.getElementById("brkPsiBar");
+  if (brkEl) brkEl.textContent = `${brkBarVal.toFixed(1)} bar`;
+  if (brkFill) {
+    brkFill.style.width = `${Math.max(0, Math.min(100, (brkBarVal / 10.5) * 100)).toFixed(0)}%`;
+    brkFill.style.background = brkBarVal >= 6 ? "#ef4444" : (brkBarVal >= 2 ? "#f59e0b" : "#38bdf8");
+  }
 
   const temp = Math.round(d.waterTemp || 0);
   const tempBar = document.getElementById("tempBar");
@@ -3865,6 +4881,581 @@ function renderTelemetry(d) {
 
   scheduleDrawMap(d);
   drawRearOverlay(d);
+  updateDamageView(d);
+}
+
+// ---------------------------------------------------------------------------
+// Damage Analysis Renderer (Truck + Trailer + Cargo + Session Delta)
+// ---------------------------------------------------------------------------
+let dmgSessionBase = null;
+let dmgSessionMode = "";
+
+function dmgColor(pct) {
+  if (pct >= 30) return { hex: "#ef4444", bg: "rgba(239,68,68,0.34)", cls: "danger" };
+  if (pct >= 15) return { hex: "#f97316", bg: "rgba(249,115,22,0.30)", cls: "orange" };
+  if (pct >= 5)  return { hex: "#f59e0b", bg: "rgba(245,158,11,0.28)", cls: "warn" };
+  return { hex: "#22c55e", bg: "rgba(34,197,94,0.22)", cls: "ok" };
+}
+
+function resetDmgSession() {
+  haptic(18);
+  dmgSessionBase = null;
+  if (lastTelem) updateDamageView(lastTelem);
+  toast("Damage session delta reset");
+}
+
+const dmgSparkHist = { Wheels: [], Engine: [], Trans: [], Cabin: [], Chassis: [], Trailer: [], Cargo: [] };
+let lastSparkSampleTs = 0;
+
+function pushSpark(name, val, colHex) {
+  const arr = dmgSparkHist[name];
+  if (!arr) return;
+  const now = Date.now();
+  if (!arr.length || now - lastSparkSampleTs > 1200 || Math.abs(arr[arr.length - 1] - val) >= 0.1) {
+    arr.push(val);
+    if (arr.length > 16) arr.shift();
+  }
+  const poly = document.getElementById("spk" + name);
+  if (!poly || !arr.length) return;
+  const pts = arr.length === 1 ? [arr[0], arr[0], arr[0]] : arr;
+  const maxV = Math.max(5, ...pts);
+  const w = 42, h = 10;
+  const coords = pts.map((v, i) => {
+    const x = (i / Math.max(1, pts.length - 1)) * w;
+    const y = h + 1 - Math.min(1, v / maxV) * h;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  poly.setAttribute("points", coords);
+  poly.setAttribute("stroke", colHex);
+}
+
+function renderDmgCallouts(co) {
+  const svg = document.getElementById("dmgCalloutSvg");
+  if (!svg) return;
+  const sw = Math.max(200, svg.clientWidth || 380);
+  const sh = Math.max(120, svg.clientHeight || 250);
+  const lines = [];
+  const place = (id, label, obj, dx, dy, alignRight, show = true) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!show || !obj || !obj.vis) {
+      el.classList.add("hidden");
+      return;
+    }
+    const c = obj.color || "#38bdf8";
+    const x1 = obj.x, y1 = obj.y;
+    const txRight = alignRight ? (x1 < 95 ? false : true) : (x1 > sw - 95 ? true : false);
+    const useDx = txRight ? -Math.abs(dx) : Math.abs(dx);
+    const x2 = Math.max(54, Math.min(sw - 54, x1 + useDx));
+    const y2 = Math.max(38, Math.min(sh - 36, y1 + dy));
+    const x3 = txRight ? Math.max(52, x2 - 18) : Math.min(sw - 52, x2 + 18);
+    lines.push(`<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.8" fill="${c}"/>`);
+    lines.push(`<polyline points="${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${x3.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${c}" stroke-width="1.15" opacity="0.88"/>`);
+    el.classList.remove("hidden");
+    el.querySelector("span").textContent = label;
+    const b = el.querySelector("b");
+    b.textContent = `${Number(obj.pct || 0).toFixed(1)}%`;
+    b.style.color = (obj.pct || 0) >= 4 ? c : "#67e8f9";
+    const leftPx = txRight ? Math.max(6, x3 - 46) : Math.min(sw - 54, x3 + 4);
+    el.style.left = `${leftPx.toFixed(1)}px`;
+    el.style.top = `${(y2 - 11).toFixed(1)}px`;
+  };
+  place("coEng", "ENGINE", co.eng, 32, -52, true, true);
+  place("coWhl", "WHEELS", co.whl, 26, 36, false, true);
+  place("coTrl", "TRAILER", co.trl, 28, 22, false, Boolean(co.trl && co.trl.show));
+  svg.innerHTML = lines.join("");
+  const lb = document.getElementById("dmgLiftBadge");
+  if (lb) lb.classList.toggle("show", !!co.lifted);
+}
+
+let lastDmgAxleSig = "";
+let prevDmgMaxAll = -1;
+
+function renderMiniAxleSvg(tw, hasTrl) {
+  const svg = document.getElementById("miniAxleSvg");
+  const cap = document.getElementById("dmgAxleCap");
+  if (!svg) return;
+  const list = Array.isArray(tw) && tw.length >= 2 ? tw : [];
+  if (!list.length) {
+    svg.innerHTML = `<rect x="40" y="16" width="10" height="68" rx="3" fill="rgba(34,211,238,0.18)" stroke="#22d3ee"/>`;
+    if (cap) cap.textContent = "—";
+    return;
+  }
+  const sig = list.map((w) => `${Math.round(w[2]*10)}:${w[5]>0.15?1:0}:${w[8]}`).join(",") + `|${hasTrl?1:0}`;
+  if (sig === lastDmgAxleSig) return;
+  lastDmgAxleSig = sig;
+
+  let minZ = 99, maxZ = -99, poweredAxles = 0;
+  const axles = [];
+  list.forEach((w) => {
+    const z = Number(w[2] || 0); // SCS Z (+Z rear, -Z front)
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+    let ax = axles.find((a) => Math.abs(a.z - z) < 0.25);
+    if (!ax) { ax = { z, powered: false, lifted: false, wheels: [] }; axles.push(ax); }
+    if (w[8]) ax.powered = true;
+    if (Number(w[5] || 0) > 0.15) ax.lifted = true;
+    ax.wheels.push(w);
+  });
+  axles.sort((a, b) => a.z - b.z);
+  axles.forEach((a) => { if (a.powered) poweredAxles++; });
+  const span = Math.max(1, maxZ - minZ);
+
+  let html = `<rect x="41" y="12" width="8" height="76" rx="2" fill="rgba(34,211,238,0.22)" stroke="#22d3ee" stroke-width="1"/>`;
+  axles.forEach((ax) => {
+    const y = 18 + ((ax.z - minZ) / span) * 62;
+    const col = ax.lifted ? "#22d3ee" : (ax.powered ? "#10b981" : "#38bdf8");
+    html += `<line x1="22" y1="${y.toFixed(1)}" x2="68" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${ax.lifted ? '1.2' : '2'}" ${ax.lifted ? 'stroke-dasharray="3 2"' : ''}/>`;
+    html += `<rect x="16" y="${(y - 6).toFixed(1)}" width="8" height="12" rx="2" fill="${ax.lifted ? 'rgba(34,211,238,0.18)' : col}" stroke="${col}" stroke-width="1"/>`;
+    html += `<rect x="66" y="${(y - 6).toFixed(1)}" width="8" height="12" rx="2" fill="${ax.lifted ? 'rgba(34,211,238,0.18)' : col}" stroke="${col}" stroke-width="1"/>`;
+    if (ax.lifted) {
+      html += `<text x="45" y="${(y + 2.8).toFixed(1)}" fill="#67e8f9" font-size="6.5" font-weight="900" text-anchor="middle">UP</text>`;
+    }
+  });
+  svg.innerHTML = html;
+  if (cap) {
+    const anyUp = axles.some((a) => a.lifted);
+    cap.textContent = `${list.length}×${poweredAxles * 2}${anyUp ? " · UP" : ""}`;
+  }
+}
+
+function updateDamageView(d) {
+  if (!d) return;
+  const eng = +(d.wearEngine || 0);
+  const trn = +(d.wearTrans || 0);
+  const cab = +(d.wearCabin || 0);
+  const chs = +(d.wearChassis || 0);
+  const whl = +(d.wearWheels || 0);
+  const tbd = +(d.trlDmgBody || 0);
+  const tch = +(d.trlDmgChassis || 0);
+  const twh = +(d.trlDmgWheels || 0);
+  const crg = +(d.cargoDamage || 0);
+  const hasTrl = !!d.trailerAttached;
+  const trlMax = hasTrl ? Math.max(tbd, tch, twh) : 0;
+
+  const maxTruck = Math.max(eng, trn, cab, chs, whl);
+  const maxAll = hasTrl ? Math.max(maxTruck, trlMax, crg) : maxTruck;
+
+  // Instant repair detection: if damage drops (e.g. F7 service!), reset baseline & sparklines immediately!
+  const modeKey = d.demo ? "demo" : "live";
+  const repaired = prevDmgMaxAll >= 0.6 && (prevDmgMaxAll - maxAll >= 0.4);
+  if (!dmgSessionBase || dmgSessionMode !== modeKey || repaired) {
+    dmgSessionMode = modeKey;
+    dmgSessionBase = { eng, trn, cab, chs, whl, tbd, tch, twh, crg };
+    Object.keys(dmgSparkHist).forEach((k) => { dmgSparkHist[k] = []; });
+    if (repaired) toast("Vehicle repaired — diagnostics updated");
+  }
+  prevDmgMaxAll = maxAll;
+
+  const dot = document.getElementById("dmgTabDot");
+  if (dot) dot.className = "dmg-tab-dot" + (maxAll >= 25 ? " danger" : (maxAll >= 10 ? " warn" : ""));
+
+  if (activeTab !== "damage") return;
+
+  const colFn = (v) => (typeof window.thermalColorCss === "function" ? window.thermalColorCss(v) : dmgColor(v).hex);
+  const setRow = (name, val) => {
+    const colHex = colFn(val);
+    const bar = document.getElementById("bar" + name);
+    const pct = document.getElementById("pct" + name);
+    if (bar) {
+      bar.style.width = `${Math.max(val > 0.05 ? 2 : 0, Math.min(100, val * 2)).toFixed(1)}%`;
+      bar.style.background = colHex;
+    }
+    if (pct) {
+      pct.textContent = `${val.toFixed(1)}%`;
+      pct.style.color = val >= 5 ? colHex : "#e2e8f0";
+    }
+    pushSpark(name, val, colHex);
+  };
+
+  setRow("Wheels", whl);
+  setRow("Engine", eng);
+  setRow("Trans", trn);
+  setRow("Trailer", trlMax);
+  setRow("Cargo", hasTrl ? crg : 0);
+  lastSparkSampleTs = Date.now();
+
+  const rTrl = document.getElementById("rowTrailer");
+  const rCrg = document.getElementById("rowCargo");
+  const lCrg = document.getElementById("lblCargo");
+  if (rTrl) rTrl.style.opacity = hasTrl ? "1" : "0.4";
+  if (rCrg) rCrg.style.opacity = hasTrl ? "1" : "0.4";
+  if (lCrg) lCrg.textContent = hasTrl && d.cargo ? d.cargo.slice(0, 10).toUpperCase() : "CARGO";
+
+  // Left rail health ring & integrity readouts
+  const health = Math.max(0, 100 - maxTruck);
+  const ring = document.getElementById("dmgHealthRing");
+  if (ring) ring.setAttribute("stroke-dashoffset", String((201.1 * (1 - health / 100)).toFixed(1)));
+  const hEl = document.getElementById("dmgHealthVal");
+  if (hEl) { hEl.textContent = `${health.toFixed(health >= 99.9 ? 0 : 1)}%`; hEl.style.color = colFn(maxTruck); }
+  const mEl = document.getElementById("dmgMaxVal");
+  if (mEl) { mEl.textContent = `${maxAll.toFixed(1)}%`; mEl.className = dmgColor(maxAll).cls; }
+  const maxDelta = Math.max(
+    0, eng - dmgSessionBase.eng, trn - dmgSessionBase.trn, cab - dmgSessionBase.cab,
+    chs - dmgSessionBase.chs, whl - dmgSessionBase.whl, hasTrl ? crg - dmgSessionBase.crg : 0
+  );
+  const sEl = document.getElementById("dmgSessionVal");
+  if (sEl) { sEl.textContent = `+${maxDelta.toFixed(1)}%`; sEl.className = maxDelta >= 5 ? "danger" : (maxDelta >= 1 ? "warn" : "ok"); }
+  const ci = document.getElementById("dmgCabInt");
+  if (ci) ci.textContent = `${Math.max(0, 100 - cab).toFixed(0)}%`;
+  const ts = document.getElementById("dmgTrlStruc");
+  if (ts) ts.textContent = hasTrl ? `${Math.max(0, 100 - Math.max(tbd, tch)).toFixed(0)}%` : "—";
+
+  // Dynamic axle/wheel count & lift diagram matching exact truck!
+  renderMiniAxleSvg(d.truckWheels, hasTrl);
+
+  // Right rail Design 4 tiles: Axle Load Balance, Brake Temp, Chassis Torque/RPM
+  const bTemp = Math.max(0, Number(d.brakeTemp || 0));
+  const btEl = document.getElementById("dmgBrakeTxt");
+  const bmEl = document.getElementById("dmgBrakeMask");
+  if (btEl) btEl.textContent = `${Math.round(bTemp)}°C`;
+  if (bmEl) bmEl.style.width = `${Math.max(0, 100 - Math.min(100, (bTemp / 220) * 100)).toFixed(0)}%`;
+
+  const loadBias = hasTrl ? 40 : (d.liftAxle ? 58 : 50);
+  const lbTxt = document.getElementById("dmgLoadTxt");
+  const lbPip = document.getElementById("dmgLoadPip");
+  if (lbTxt) lbTxt.textContent = `${loadBias}/${100 - loadBias}`;
+  if (lbPip) lbPip.style.left = `${loadBias}%`;
+
+  const rpm = Math.round(Number(d.rpm || 0));
+  const rpmMax = Math.max(1000, Number(d.rpmMax || 2500));
+  const tVal = document.getElementById("dmgTorqueVal");
+  const tArc = document.getElementById("dmgTorqueArc");
+  if (tVal) tVal.textContent = `${rpm} RPM`;
+  if (tArc) {
+    const frac = Math.max(0.02, Math.min(1, rpm / rpmMax));
+    const ang = Math.PI * (1 - frac);
+    const x2 = 23 + 18 * Math.cos(ang);
+    const y2 = 26 - 18 * Math.sin(ang);
+    tArc.setAttribute("d", `M5,26 A18,18 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)}`);
+  }
+
+  // Update 3D model
+  if (typeof ensureDmg3D === "function") ensureDmg3D();
+  if (truckDmg3d && truckDmg3d.ready) {
+    const preset = truckDmg3d.updateTelemetry(d);
+    const mb = document.getElementById("dmgModelBadge");
+    if (mb) {
+      const fullName = [d.truckBrand, d.truckName].filter(Boolean).join(" ").trim();
+      mb.textContent = (fullName || (preset && preset.label) || "TRUCK").toUpperCase();
+    }
+  }
+
+  const pill = document.getElementById("dmgStatusPill");
+  if (pill) {
+    if (maxAll >= 30) { pill.textContent = "CRITICAL"; pill.className = "dmg-status-pill danger"; }
+    else if (maxAll >= 15) { pill.textContent = "SERVICE SOON"; pill.className = "dmg-status-pill warn"; }
+    else if (maxAll >= 5) { pill.textContent = "MODERATE WEAR"; pill.className = "dmg-status-pill warn"; }
+    else { pill.textContent = "EXCELLENT"; pill.className = "dmg-status-pill"; }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 3D Truck Diagnostic Viewer Lifecycle Helpers
+// ---------------------------------------------------------------------------
+let truckDmg3d = null;
+function ensureDmg3D() {
+  if (truckDmg3d || typeof TruckDmg3D !== "function") return truckDmg3d;
+  const c = document.getElementById("dmg3dCanvas");
+  if (!c) return null;
+  try {
+    truckDmg3d = new TruckDmg3D(c, renderDmgCallouts);
+    window.addEventListener("resize", () => {
+      if (truckDmg3d && activeTab === "damage") truckDmg3d.resize();
+    });
+  } catch (err) {
+    console.error("3D DMG init failed:", err);
+  }
+  return truckDmg3d;
+}
+function setDmgCam(viewName, btn) {
+  haptic(12);
+  ensureDmg3D();
+  if (truckDmg3d) truckDmg3d.setView(viewName);
+  document.querySelectorAll(".dmg-3d-bar .dmg-cam-btn").forEach((el) => {
+    if (!["btnDmgXray", "btnDmgAuto", "btnDmgScan"].includes(el.id)) el.classList.remove("active");
+  });
+  if (btn) btn.classList.add("active");
+}
+function toggleDmgXray() {
+  haptic(12);
+  ensureDmg3D();
+  if (!truckDmg3d) return;
+  const next = !truckDmg3d.xray;
+  truckDmg3d.setXray(next);
+  const b = document.getElementById("btnDmgXray");
+  if (b) b.classList.toggle("active", next);
+}
+function toggleDmgScan() {
+  haptic(12);
+  ensureDmg3D();
+  if (!truckDmg3d) return;
+  const next = !truckDmg3d.scanEnabled;
+  truckDmg3d.setScan(next);
+  const b = document.getElementById("btnDmgScan");
+  const st = document.getElementById("dmgScanState");
+  if (b) b.classList.toggle("active", next);
+  if (st) st.textContent = next ? "ACTIVE SCAN" : "SCAN PAUSED";
+}
+function toggleDmgAuto() {
+  haptic(12);
+  ensureDmg3D();
+  if (!truckDmg3d) return;
+  const next = !truckDmg3d.autoRotate;
+  truckDmg3d.setAutoRotate(next);
+  const b = document.getElementById("btnDmgAuto");
+  if (b) b.classList.toggle("active", next);
+}
+
+// ---------------------------------------------------------------------------
+// PC Media & Now Playing Controller (SMTC via /api/media + /ws cmd="media")
+// ---------------------------------------------------------------------------
+let mediaState = { active: false, status: "Closed", pos: 0, dur: 0 };
+let mediaFetchTs = 0;
+let mediaPollTimer = null;
+let mediaTickTimer = null;
+
+function fmtMediaTime(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${r < 10 ? "0" : ""}${r}`;
+}
+
+function prettyMediaApp(raw) {
+  if (!raw) return "PC AUDIO";
+  const s = String(raw).toLowerCase();
+  if (s.includes("spotify")) return "SPOTIFY";
+  if (s.includes("brave")) return "BRAVE";
+  if (s.includes("chrome")) return "CHROME";
+  if (s.includes("msedge") || s.includes("edge")) return "EDGE";
+  if (s.includes("firefox")) return "FIREFOX";
+  if (s.includes("vlc")) return "VLC";
+  if (s.includes("music") || s.includes("zune")) return "MEDIA PLAYER";
+  if (s.includes("youtube")) return "YOUTUBE";
+  const clean = String(raw).split(/[!\\\/]/).pop().replace(/\.exe$/i, "");
+  return (clean || "PC AUDIO").slice(0, 14).toUpperCase();
+}
+
+function renderMediaProgress() {
+  const fill = document.getElementById("mediaBarFill");
+  const posEl = document.getElementById("mediaPosTxt");
+  const durEl = document.getElementById("mediaDurTxt");
+  if (!fill || !posEl || !durEl) return;
+  let pos = Number(mediaState.pos) || 0;
+  const dur = Number(mediaState.dur) || 0;
+  if (mediaState.active && mediaState.status === "Playing" && mediaFetchTs > 0) {
+    pos += (Date.now() - mediaFetchTs) / 1000;
+  }
+  if (dur > 0 && pos > dur) pos = dur;
+  posEl.textContent = fmtMediaTime(pos);
+  durEl.textContent = fmtMediaTime(dur);
+  const pct = dur > 0 ? Math.max(0, Math.min(100, (pos / dur) * 100)) : 0;
+  fill.style.width = `${pct.toFixed(1)}%`;
+}
+
+function renderMediaUI(d) {
+  mediaState = d || { active: false, status: "Closed", pos: 0, dur: 0 };
+  mediaFetchTs = Date.now();
+  const playing = Boolean(mediaState.active && mediaState.status === "Playing");
+  const paused = Boolean(mediaState.active && mediaState.status === "Paused");
+
+  const dot = document.getElementById("mediaTabDot");
+  if (dot) dot.className = "media-tab-dot" + (playing ? " playing" : "");
+
+  const appBadge = document.getElementById("mediaAppBadge");
+  if (appBadge) appBadge.textContent = mediaState.active ? prettyMediaApp(mediaState.app) : "PC AUDIO";
+
+  const pill = document.getElementById("mediaStatePill");
+  if (pill) {
+    if (playing) { pill.textContent = "PLAYING"; pill.className = "media-state-pill playing"; }
+    else if (paused) { pill.textContent = "PAUSED"; pill.className = "media-state-pill paused"; }
+    else { pill.textContent = "IDLE"; pill.className = "media-state-pill"; }
+  }
+
+  const trackEl = document.getElementById("mediaTrack");
+  const artistEl = document.getElementById("mediaArtist");
+  const albumEl = document.getElementById("mediaAlbum");
+  if (mediaState.active) {
+    if (trackEl) trackEl.textContent = mediaState.title || "Untitled Track";
+    if (artistEl) artistEl.textContent = mediaState.artist || prettyMediaApp(mediaState.app);
+    if (albumEl) albumEl.textContent = mediaState.album || "Live PC Media Session";
+  } else {
+    if (trackEl) trackEl.textContent = "No PC media active";
+    if (artistEl) artistEl.textContent = "Play Spotify, YouTube, Brave, or VLC on PC";
+    if (albumEl) albumEl.textContent = "—";
+  }
+
+  const artBox = document.getElementById("mediaArtBox");
+  const artImg = document.getElementById("mediaArtImg");
+  const bgArt = document.getElementById("mediaBgArt");
+  const eqEl = document.getElementById("mediaEqFallback");
+  if (artBox) artBox.classList.toggle("playing", playing);
+  const coverUrl = (mediaState.active && mediaState.coverKey)
+    ? `${httpBase()}/api/media/cover?k=${encodeURIComponent(mediaState.coverKey)}`
+    : ((mediaState.active && mediaState.thumb) ? mediaState.thumb : "");
+  if (artImg && eqEl) {
+    if (coverUrl) {
+      if (artImg.dataset.src !== coverUrl) {
+        artImg.dataset.src = coverUrl;
+        artImg.src = coverUrl;
+      }
+      artImg.classList.add("show");
+      eqEl.style.display = "none";
+      if (bgArt) {
+        if (bgArt.dataset.src !== coverUrl) {
+          bgArt.dataset.src = coverUrl;
+          bgArt.src = coverUrl;
+        }
+        bgArt.classList.add("show");
+      }
+    } else {
+      artImg.classList.remove("show");
+      artImg.dataset.src = "";
+      eqEl.style.display = "flex";
+      if (bgArt) {
+        bgArt.classList.remove("show");
+        bgArt.dataset.src = "";
+      }
+    }
+  }
+
+  const playBtn = document.getElementById("mediaPlayBtn");
+  const playIcon = document.getElementById("mediaPlayIcon");
+  if (playBtn) playBtn.classList.toggle("is-playing", playing);
+  if (playIcon) {
+    playIcon.innerHTML = playing
+      ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+  }
+
+  renderMediaProgress();
+  renderMediaVolume(mediaState.volume, mediaState.muted);
+  renderMediaHistory(mediaState.history);
+}
+
+let mediaVolDragging = false;
+let mediaVolSendTs = 0;
+
+function updateVolTrackFill(el, pct) {
+  if (!el) return;
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  el.style.background = `linear-gradient(90deg, #ffffff 0%, #ffffff ${p}%, rgba(255,255,255,0.28) ${p}%, rgba(255,255,255,0.28) 100%)`;
+}
+
+function renderMediaVolume(vol, muted) {
+  const sl = document.getElementById("mediaVolSlider");
+  const mb = document.getElementById("mediaMuteBtn");
+  const mi = document.getElementById("mediaMuteIcon");
+  if (sl && !mediaVolDragging && typeof vol === "number" && vol >= 0) {
+    sl.value = String(vol);
+    updateVolTrackFill(sl, vol);
+  }
+  if (mb) mb.classList.toggle("muted", !!muted);
+  if (mi) {
+    mi.innerHTML = muted
+      ? '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3z"/>'
+      : '<path d="M18.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM5 9v6h4l5 5V4L9 9H5z"/>';
+  }
+}
+
+function onPcVolInput(val) {
+  mediaVolDragging = true;
+  const sl = document.getElementById("mediaVolSlider");
+  updateVolTrackFill(sl, val);
+  const now = Date.now();
+  if (now - mediaVolSendTs > 220) {
+    mediaVolSendTs = now;
+    fetch(`${httpBase()}/api/media/volume`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ level: parseInt(val, 10) }),
+    }).catch(() => {});
+  }
+}
+
+function onPcVolCommit(val) {
+  mediaVolDragging = false;
+  haptic(10);
+  fetch(`${httpBase()}/api/media/volume`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ level: parseInt(val, 10) }),
+  }).then((r) => r.json()).then((j) => {
+    if (j && j.ok) renderMediaVolume(j.volume, j.muted);
+  }).catch(() => {});
+}
+
+function stepPcVol(delta) {
+  haptic(10);
+  const sl = document.getElementById("mediaVolSlider");
+  const next = Math.max(0, Math.min(100, (parseInt(sl ? sl.value : "50", 10) || 0) + delta));
+  if (sl) { sl.value = String(next); updateVolTrackFill(sl, next); }
+  onPcVolCommit(next);
+}
+
+function togglePcMute() {
+  haptic(14);
+  fetch(`${httpBase()}/api/media/volume`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "mute" }),
+  }).then((r) => r.json()).then((j) => {
+    if (j && j.ok) renderMediaVolume(j.volume, j.muted);
+  }).catch(() => {});
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderMediaHistory(items) {
+  const list = document.getElementById("mediaHistList");
+  if (!list) return;
+  if (!Array.isArray(items) || !items.length) {
+    list.innerHTML = `<div class="media-hist-row"><div class="media-hist-art">♪</div><div class="media-hist-meta"><b>Ready for PC audio</b><span>History populates as tracks change</span></div></div>`;
+    return;
+  }
+  list.innerHTML = items.slice(0, 2).map((h) => {
+    const thumb = h.coverKey
+      ? `<img src="${httpBase()}/api/media/cover?k=${encodeURIComponent(h.coverKey)}" alt="">`
+      : "♪";
+    return `<div class="media-hist-row"><div class="media-hist-art">${thumb}</div><div class="media-hist-meta"><b>${escapeHtml(h.title)}</b><span>${escapeHtml(h.artist || "PC Audio")}</span></div></div>`;
+  }).join("");
+}
+
+function fetchMedia(force = false) {
+  if (!isConnected && !location.protocol.startsWith("http")) return;
+  const url = `${httpBase()}/api/media${force ? "?force=1" : ""}`;
+  fetch(url).then((r) => r.json()).then((j) => {
+    if (j && j.ok) renderMediaUI(j);
+  }).catch(() => {});
+}
+
+function mediaCmd(action) {
+  haptic(18);
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ cmd: "media", action }));
+  } else {
+    fetch(`${httpBase()}/api/media/${encodeURIComponent(action)}`, { method: "POST" }).catch(() => {});
+  }
+  if (["playpause", "next", "prev", "stop"].includes(action)) {
+    setTimeout(() => fetchMedia(true), 320);
+  }
+}
+
+function setMediaTimers(active) {
+  if (mediaPollTimer) { clearInterval(mediaPollTimer); mediaPollTimer = null; }
+  if (mediaTickTimer) { clearInterval(mediaTickTimer); mediaTickTimer = null; }
+  if (active) {
+    fetchMedia(true);
+    mediaPollTimer = setInterval(() => {
+      if (activeTab === "media") fetchMedia(false);
+    }, 2000);
+    mediaTickTimer = setInterval(() => {
+      if (activeTab === "media") renderMediaProgress();
+    }, 500);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -3878,12 +5469,17 @@ function switchTab(tab) {
   document.getElementById("viewCockpit").classList.toggle("active", tab === "cockpit");
   document.getElementById("viewMap").classList.toggle("active", tab === "map");
   document.getElementById("viewRear").classList.toggle("active", tab === "rear");
+  document.getElementById("viewDamage").classList.toggle("active", tab === "damage");
+  document.getElementById("viewMedia").classList.toggle("active", tab === "media");
   document.getElementById("viewSwitches").classList.toggle("active", tab === "switches");
   document.getElementById("tabCockpit").classList.toggle("active", tab === "cockpit");
   document.getElementById("tabMap").classList.toggle("active", tab === "map");
   document.getElementById("tabRear").classList.toggle("active", tab === "rear");
+  document.getElementById("tabDamage").classList.toggle("active", tab === "damage");
+  document.getElementById("tabMedia").classList.toggle("active", tab === "media");
   document.getElementById("tabSwitches").classList.toggle("active", tab === "switches");
   updateStreams();
+  setMediaTimers(tab === "media");
   if (tab === "cockpit" && lastTelem) {
     drawMap(lastTelem);
   }
@@ -3893,6 +5489,16 @@ function switchTab(tab) {
   }
   if (tab === "rear") {
     drawRearOverlay(lastTelem);
+  }
+  if (tab === "damage") {
+    ensureDmg3D();
+    if (truckDmg3d) {
+      truckDmg3d.setActive(true);
+      if (lastTelem) truckDmg3d.updateTelemetry(lastTelem);
+    }
+    if (lastTelem) updateDamageView(lastTelem);
+  } else if (truckDmg3d) {
+    truckDmg3d.setActive(false);
   }
 }
 

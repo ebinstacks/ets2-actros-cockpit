@@ -6,10 +6,12 @@ Also injects hardware scan-code key inputs into ETS2 via Windows SendInput.
 """
 
 import asyncio
+import base64
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import ctypes
 from ctypes import wintypes
+import hashlib
 import heapq
 import io
 import json
@@ -19,9 +21,11 @@ import os
 import pickle
 import socket
 import struct
+import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Dict, Optional, Set
@@ -36,6 +40,8 @@ import tile_renderer_162
 APP_DIR = Path(__file__).resolve().parent
 DASHBOARD_HTML = APP_DIR / "dashboard.html"
 LOG_FILE = APP_DIR / "server.log"
+GET_MEDIA_PS1 = APP_DIR / "get_media.ps1"
+VOLUME_PS1 = APP_DIR / "volume.ps1"
 TILE_CACHE_DIR = APP_DIR / "tile_cache"
 TILE_ALPHA_DIR = APP_DIR / "tile_cache_alpha"
 TILE_ACTROS_DIR = APP_DIR / "tile_cache_actros"
@@ -405,7 +411,7 @@ def parse_scs_telemetry(data: bytes) -> dict:
     forward_gears = c.read_u32()
     reverse_gears = c.read_u32()
     retarder_steps = c.read_u32()
-    c.read_u32()  # wheel count
+    wheel_count = c.read_u32()
     c.read_u32()  # selector count
     delivery_time = c.read_u32()
     c.read_u32()  # max trailer count
@@ -435,7 +441,7 @@ def parse_scs_telemetry(data: bytes) -> dict:
     rpm_max = c.read_f32()
     c.read_f32()  # gear differential
     cargo_mass = c.read_f32()
-    c.read_f32s(16)  # wheel radius
+    wheel_radii = c.read_f32s(16)
     c.read_f32s(24)  # gear ratios forward
     c.read_f32s(8)  # gear ratios reverse
     c.read_f32()  # unit mass
@@ -468,10 +474,23 @@ def parse_scs_telemetry(data: bytes) -> dict:
     route_distance = c.read_f32()  # meters
     route_time = c.read_f32()  # seconds
     speed_limit_ms = c.read_f32()  # m/s
+    c.read_f32s(16)  # wheel suspDeflection
+    c.read_f32s(16)  # wheel velocity
+    wheel_steer = c.read_f32s(16)
+    c.read_f32s(16)  # wheel rotation
+    wheel_lift = c.read_f32s(16)
+    wheel_lift_off = c.read_f32s(16)
+    c.read_f32()  # JobDelivered.CargoDamage
+    c.read_f32()  # JobDelivered.DistanceKm
+    c.read_f32()  # RefuelEvent.Amount
+    cargo_damage = c.read_f32()  # JobValues.CargoValues.CargoDamage
 
     # Zone 4 (offset 1500)
     c.seek(1500)
-    c.read_bools(64)  # 4 * 16 wheel constant bools
+    w_bools = c.read_bools(64)  # steerable[16], simulated[16], powered[16], liftable[16]
+    w_steerable = w_bools[0:16]
+    w_powered = w_bools[32:48]
+    w_liftable = w_bools[48:64]
     cargo_loaded = c.read_bool()
     c.read_bool()  # special job
     park_brake = c.read_bool()
@@ -505,6 +524,33 @@ def parse_scs_telemetry(data: bytes) -> dict:
     lift_axle_ind = c.read_bool()
     trailer_lift_axle = c.read_bool()
     trailer_lift_axle_ind = c.read_bool()
+
+    # Zone 6 (offset 1640) - exact truck hook & 3D wheel positions
+    truck_wheels = []
+    truck_hook = [0.0, 0.0, 0.0]
+    if len(data) >= 1872:
+        hx, hy, hz = struct.unpack_from("<fff", data, 1664)
+        if math.isfinite(hx) and math.isfinite(hy) and math.isfinite(hz):
+            truck_hook = [round(hx, 3), round(hy, 3), round(hz, 3)]
+        wx_arr = struct.unpack_from("<16f", data, 1676)
+        wy_arr = struct.unpack_from("<16f", data, 1740)
+        wz_arr = struct.unpack_from("<16f", data, 1804)
+        wc = max(0, min(16, int(wheel_count)))
+        for i in range(wc):
+            wx, wy, wz = wx_arr[i], wy_arr[i], wz_arr[i]
+            if not (math.isfinite(wx) and math.isfinite(wy) and math.isfinite(wz)):
+                continue
+            wr = wheel_radii[i] if (math.isfinite(wheel_radii[i]) and 0.2 <= wheel_radii[i] <= 1.2) else 0.52
+            lift_val = wheel_lift[i] if math.isfinite(wheel_lift[i]) else 0.0
+            lift_off = wheel_lift_off[i] if math.isfinite(wheel_lift_off[i]) else 0.0
+            st_val = wheel_steer[i] if math.isfinite(wheel_steer[i]) else 0.0
+            # Compact tuple: [x, y, z, r, steerTurns, lift(0..1), liftOff, liftable, powered, steerable]
+            truck_wheels.append([
+                round(wx, 3), round(wy, 3), round(wz, 3), round(wr, 3),
+                round(st_val, 3), round(max(0.0, min(1.0, lift_val)), 3),
+                round(lift_off, 3), 1 if w_liftable[i] else 0,
+                1 if w_powered[i] else 0, 1 if w_steerable[i] else 0,
+            ])
 
     # Zone 7 (offset 2200) - truck world placement (double x 6)
     c.seek(2200)
@@ -545,8 +591,46 @@ def parse_scs_telemetry(data: bytes) -> dict:
     c.seek(4300)
     on_job = c.read_bool()
 
-    # Zone 13 (offset 6000) - trailer 0 attached flag & world placement
+    # Zone 14 (offset 6000) - trailer 0 attached flag, damage, exact wheels & world placement
     trailer_attached = data[6000 + 80] != 0 if len(data) > 6080 else False
+    trl_dmg_cargo = trl_dmg_chassis = trl_dmg_wheels = trl_dmg_body = 0.0
+    trl_wheels = []
+    trl_hook = [0.0, 0.0, 0.0]
+    if trailer_attached and len(data) >= 6168:
+        tc, tch, tw, tb = struct.unpack_from("<ffff", data, 6152)
+        trl_dmg_cargo = tc if math.isfinite(tc) else 0.0
+        trl_dmg_chassis = tch if math.isfinite(tch) else 0.0
+        trl_dmg_wheels = tw if math.isfinite(tw) else 0.0
+        trl_dmg_body = tb if math.isfinite(tb) else 0.0
+    if trailer_attached and len(data) >= 6872:
+        t_liftable = [data[6000 + 48 + i] != 0 for i in range(16)]
+        t_steerable = [data[6000 + i] != 0 for i in range(16)]
+        t_wc = struct.unpack_from("<I", data, 6148)[0]
+        t_steer = struct.unpack_from("<16f", data, 6296)
+        t_lift = struct.unpack_from("<16f", data, 6424)
+        t_lift_off = struct.unpack_from("<16f", data, 6488)
+        t_rad = struct.unpack_from("<16f", data, 6552)
+        thx, thy, thz = struct.unpack_from("<fff", data, 6664)
+        if math.isfinite(thx) and math.isfinite(thy) and math.isfinite(thz):
+            trl_hook = [round(thx, 3), round(thy, 3), round(thz, 3)]
+        twx = struct.unpack_from("<16f", data, 6676)
+        twy = struct.unpack_from("<16f", data, 6740)
+        twz = struct.unpack_from("<16f", data, 6804)
+        t_wc_c = max(0, min(16, int(t_wc)))
+        for i in range(t_wc_c):
+            wx, wy, wz = twx[i], twy[i], twz[i]
+            if not (math.isfinite(wx) and math.isfinite(wy) and math.isfinite(wz)):
+                continue
+            wr = t_rad[i] if (math.isfinite(t_rad[i]) and 0.2 <= t_rad[i] <= 1.2) else 0.49
+            lv = t_lift[i] if math.isfinite(t_lift[i]) else 0.0
+            lo = t_lift_off[i] if math.isfinite(t_lift_off[i]) else 0.0
+            sv = t_steer[i] if math.isfinite(t_steer[i]) else 0.0
+            trl_wheels.append([
+                round(wx, 3), round(wy, 3), round(wz, 3), round(wr, 3),
+                round(sv, 3), round(max(0.0, min(1.0, lv)), 3),
+                round(lo, 3), 1 if t_liftable[i] else 0, 0,
+                1 if t_steerable[i] else 0,
+            ])
     trl_x = trl_z = trl_heading_deg = trailer_angle_deg = 0.0
     if trailer_attached and len(data) >= 6920:
         tx = struct.unpack_from("<d", data, 6872)[0]
@@ -610,9 +694,16 @@ def parse_scs_telemetry(data: bytes) -> dict:
         "brakeTemp": round(brake_temp, 1),
         "odometer": round(odometer, 0),
         "damage": round(max(0.0, min(100.0, damage_pct)), 1),
-        "wearEngine": round(wear_engine * 100.0, 1),
-        "wearChassis": round(wear_chassis * 100.0, 1),
-        "wearWheels": round(wear_wheels * 100.0, 1),
+        "wearEngine": round(max(0.0, min(100.0, wear_engine * 100.0)), 1),
+        "wearTrans": round(max(0.0, min(100.0, wear_trans * 100.0)), 1),
+        "wearCabin": round(max(0.0, min(100.0, wear_cabin * 100.0)), 1),
+        "wearChassis": round(max(0.0, min(100.0, wear_chassis * 100.0)), 1),
+        "wearWheels": round(max(0.0, min(100.0, wear_wheels * 100.0)), 1),
+        "trlDmgCargo": round(max(0.0, min(100.0, trl_dmg_cargo * 100.0)), 1),
+        "trlDmgChassis": round(max(0.0, min(100.0, trl_dmg_chassis * 100.0)), 1),
+        "trlDmgWheels": round(max(0.0, min(100.0, trl_dmg_wheels * 100.0)), 1),
+        "trlDmgBody": round(max(0.0, min(100.0, trl_dmg_body * 100.0)), 1),
+        "cargoDamage": round(max(0.0, min(100.0, max(cargo_damage, trl_dmg_cargo) * 100.0)), 1),
         "electric": electric_on,
         "engine": engine_on,
         "parkBrake": park_brake,
@@ -645,6 +736,12 @@ def parse_scs_telemetry(data: bytes) -> dict:
         "warnAdblue": warn_adblue,
         "truckBrand": truck_brand,
         "truckName": truck_name,
+        "wheelCount": len(truck_wheels),
+        "truckWheels": truck_wheels,
+        "truckHook": truck_hook,
+        "trlWheelCount": len(trl_wheels),
+        "trlWheels": trl_wheels,
+        "trlHook": trl_hook,
         "onJob": bool(on_job or cargo_loaded or city_dst_id or (city_dst and route_distance > 1.0)),
         "cargo": cargo_name,
         "cargoMass": round(cargo_mass / 1000.0, 1),  # tons
@@ -766,7 +863,7 @@ class INPUT(ctypes.Structure):
 user32.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(INPUT), ctypes.c_int]
 user32.SendInput.restype = wintypes.UINT
 
-# Default ETS2 keybindings (adjust scan codes here if you remapped keys in controls.sii)
+# Exact keybindings read from user's ETS2 profile (your ETS2 profile controls.sii)
 # Format: action -> (scan_code, extended, label, default_key)
 ACTION_KEYS: Dict[str, tuple] = {
     "engine": (0x12, False, "Engine Start/Stop", "E"),
@@ -819,6 +916,126 @@ def send_scancode(scan: int, extended: bool, key_up: bool) -> None:
         ),
     )
     user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
+
+
+# Windows virtual keys for global PC media & volume control
+MEDIA_VKS: Dict[str, tuple] = {
+    "playpause": (0xB3, "Play / Pause"),
+    "next": (0xB0, "Next Track"),
+    "prev": (0xB1, "Previous Track"),
+    "stop": (0xB2, "Stop"),
+    "volup": (0xAF, "Volume +"),
+    "voldown": (0xAE, "Volume -"),
+    "volmute": (0xAD, "Mute"),
+}
+
+
+def send_vk(vk: int, extended: bool = True) -> bool:
+    """Press and release a Windows virtual key (global media/volume keys)."""
+    flags_dn = KEYEVENTF_EXTENDEDKEY if extended else 0
+    flags_up = flags_dn | KEYEVENTF_KEYUP
+    dn = INPUT(
+        type=INPUT_KEYBOARD,
+        union=_INPUT_UNION(
+            ki=KEYBDINPUT(wVk=vk, wScan=0, dwFlags=flags_dn, time=0, dwExtraInfo=0)
+        ),
+    )
+    up = INPUT(
+        type=INPUT_KEYBOARD,
+        union=_INPUT_UNION(
+            ki=KEYBDINPUT(wVk=vk, wScan=0, dwFlags=flags_up, time=0, dwExtraInfo=0)
+        ),
+    )
+    r1 = user32.SendInput(1, ctypes.byref(dn), ctypes.sizeof(INPUT))
+    r2 = user32.SendInput(1, ctypes.byref(up), ctypes.sizeof(INPUT))
+    return (r1 == 1) and (r2 == 1)
+
+
+def _read_media_smtc() -> dict:
+    """Query active Windows SMTC media session via get_media.ps1 (no console flash)."""
+    empty = {
+        "ok": True,
+        "active": False,
+        "app": "",
+        "title": "",
+        "artist": "",
+        "album": "",
+        "status": "Closed",
+        "pos": 0.0,
+        "dur": 0.0,
+        "canPause": False,
+        "canPlay": False,
+        "canNext": False,
+        "canPrev": False,
+        "canStop": False,
+        "thumb": "",
+    }
+    if not GET_MEDIA_PS1.exists():
+        empty["err"] = "get_media.ps1 missing"
+        return empty
+    try:
+        creationflags = 0x08000000  # CREATE_NO_WINDOW
+        proc = subprocess.run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-NonInteractive",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                str(GET_MEDIA_PS1),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=5.0,
+            creationflags=creationflags,
+        )
+        out = (proc.stdout or "").strip()
+        if not out:
+            return empty
+        # Parse last JSON line in case PowerShell emitted warnings
+        for line in reversed(out.splitlines()):
+            line = line.strip()
+            if line.startswith("{") and line.endswith("}"):
+                data = json.loads(line)
+                if isinstance(data, dict):
+                    return data
+        return empty
+    except Exception as exc:
+        log.debug("SMTC media read failed: %s", exc)
+        return empty
+
+
+def _run_volume_ps(action: str = "get", level: int = -1) -> dict:
+    """Get/set Windows master volume via CoreAudio (no console flash)."""
+    if not VOLUME_PS1.exists():
+        return {"ok": False}
+    try:
+        args = [
+            "powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+            "-File", str(VOLUME_PS1), "-Action", action,
+        ]
+        if action == "set" and 0 <= level <= 100:
+            args.extend(["-Level", str(int(level))])
+        proc = subprocess.run(
+            args,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=4.0,
+            creationflags=0x08000000,
+        )
+        out = (proc.stdout or "").strip()
+        for line in reversed(out.splitlines()):
+            line = line.strip()
+            if line.startswith("{") and line.endswith("}"):
+                return json.loads(line)
+    except Exception as exc:
+        log.debug("CoreAudio volume call failed: %s", exc)
+    return {"ok": False}
 
 
 # ---------------------------------------------------------------------------
@@ -1043,10 +1260,17 @@ class DemoSimulator:
             "batteryV": 27.8 if self.engine else 24.4,
             "brakeTemp": 68.0,
             "odometer": round(self.odometer, 0),
-            "damage": 2.4,
-            "wearEngine": 1.2,
+            "damage": 12.4,
+            "wearEngine": 4.2,
+            "wearTrans": 1.8,
+            "wearCabin": 2.5,
             "wearChassis": 0.8,
-            "wearWheels": 2.4,
+            "wearWheels": 12.4,
+            "trlDmgCargo": 0.4,
+            "trlDmgChassis": 1.1,
+            "trlDmgWheels": 6.3,
+            "trlDmgBody": 0.6,
+            "cargoDamage": 0.4,
             "electric": self.electric,
             "engine": self.engine,
             "parkBrake": self.park_brake,
@@ -1079,6 +1303,26 @@ class DemoSimulator:
             "warnAdblue": False,
             "truckBrand": "Scania",
             "truckName": "S 730 V8",
+            "wheelCount": 6,
+            "truckHook": [0.0, 1.0, 1.25],
+            "truckWheels": [
+                [-1.06, 0.54, -2.52, 0.54, round(-steer * 0.12, 3), 0.0, 0.16, 0, 0, 1],
+                [1.06, 0.54, -2.52, 0.54, round(-steer * 0.12, 3), 0.0, 0.16, 0, 0, 1],
+                [-1.02, 0.54, 0.65, 0.54, 0.0, 0.0, 0.16, 0, 1, 0],
+                [1.02, 0.54, 0.65, 0.54, 0.0, 0.0, 0.16, 0, 1, 0],
+                [-1.02, 0.54, 1.85, 0.54, 0.0, 1.0 if self.lift_axle else 0.0, 0.18, 1, 0, 0],
+                [1.02, 0.54, 1.85, 0.54, 0.0, 1.0 if self.lift_axle else 0.0, 0.18, 1, 0, 0],
+            ],
+            "trlWheelCount": 6 if self.trailer else 0,
+            "trlHook": [0.0, 1.0, -5.2],
+            "trlWheels": [
+                [-1.06, 0.49, 0.15, 0.49, 0.0, 0.0, 0.16, 0, 0, 0],
+                [1.06, 0.49, 0.15, 0.49, 0.0, 0.0, 0.16, 0, 0, 0],
+                [-1.06, 0.49, 1.08, 0.49, 0.0, 0.0, 0.16, 0, 0, 0],
+                [1.06, 0.49, 1.08, 0.49, 0.0, 0.0, 0.16, 0, 0, 0],
+                [-1.06, 0.49, 2.00, 0.49, 0.0, 0.0, 0.16, 1, 0, 0],
+                [1.06, 0.49, 2.00, 0.49, 0.0, 0.0, 0.16, 1, 0, 0],
+            ] if self.trailer else [],
             "onJob": True,
             "cargo": "Electronics",
             "cargoMass": 18.4,
@@ -1330,6 +1574,20 @@ class CockpitServer:
         self._pending_sync_at: float = 0.0
         self._manual_sync_req: bool = False
         self._was_paused: bool = False
+        # Cached Windows SMTC Now-Playing metadata (polled on-demand only!)
+        self._media_cache: dict = {"ok": True, "active": False, "status": "Closed", "coverKey": "", "history": [], "volume": -1, "muted": False}
+        self._media_ts: float = 0.0
+        self._media_reading: bool = False
+        self._cover_bytes: bytes = b""
+        self._cover_ct: str = "image/jpeg"
+        self._cover_key: str = ""
+        self._cover_track_sig: str = ""
+        self._cover_store: Dict[str, tuple] = {}  # coverKey -> (bytes, ct)
+        self._media_history: deque = deque(maxlen=6)
+        self._cover_miss_sigs: Set[str] = set()
+        self._volume_level: int = -1
+        self._volume_muted: bool = False
+        self._volume_ts: float = 0.0
 
     def config_payload(self) -> dict:
         return {
@@ -1589,12 +1847,221 @@ class CockpitServer:
             headers={"Access-Control-Allow-Origin": "*"},
         )
 
+    def _fetch_itunes_cover(self, title: str, artist: str) -> tuple:
+        """Fallback album art lookup via iTunes Search API when SMTC thumbnail is empty."""
+        q = f"{title} {artist}".strip()
+        if not q:
+            return b"", ""
+        try:
+            url = "https://itunes.apple.com/search?" + urllib.parse.urlencode(
+                {"term": q, "entity": "song", "limit": "1"}
+            )
+            req = urllib.request.Request(url, headers={"User-Agent": "ETS2Cockpit/1.1"})
+            with urllib.request.urlopen(req, timeout=3.5) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            items = data.get("results") or []
+            if not items:
+                return b"", ""
+            art_url = str(items[0].get("artworkUrl100") or "")
+            if not art_url:
+                return b"", ""
+            art_url = art_url.replace("100x100bb", "600x600bb")
+            req2 = urllib.request.Request(art_url, headers={"User-Agent": "ETS2Cockpit/1.1"})
+            with urllib.request.urlopen(req2, timeout=3.5) as r2:
+                ct = r2.headers.get("Content-Type", "image/jpeg").split(";")[0].strip()
+                raw = r2.read()
+                if len(raw) > 200:
+                    return raw, ct
+        except Exception as exc:
+            log.debug("Fallback cover lookup failed for %r: %s", q, exc)
+        return b"", ""
+
+    def _remember_cover(self, key: str, raw: bytes, ct: str) -> None:
+        self._cover_bytes = raw
+        self._cover_ct = ct or "image/jpeg"
+        self._cover_key = key
+        self._cover_store[key] = (raw, self._cover_ct)
+        if len(self._cover_store) > 12:
+            oldest = next(iter(self._cover_store))
+            self._cover_store.pop(oldest, None)
+
+    def _record_history(self, sig: str, title: str, artist: str, cover_key: str) -> None:
+        if not title:
+            return
+        # Remove any existing entry for same track so order stays fresh
+        filtered = [h for h in self._media_history if h.get("sig") != sig]
+        filtered.insert(0, {"sig": sig, "title": title, "artist": artist, "coverKey": cover_key})
+        self._media_history.clear()
+        for item in filtered[:6]:
+            self._media_history.append(item)
+
+    def _update_cover_from_media(self, res: dict) -> None:
+        if not res.get("active"):
+            self._cover_bytes = b""
+            self._cover_key = ""
+            self._cover_track_sig = ""
+            res["coverKey"] = ""
+            res["history"] = [
+                {"title": h["title"], "artist": h["artist"], "coverKey": h["coverKey"]}
+                for h in list(self._media_history)[:2]
+            ]
+            return
+
+        title = str(res.get("title", "") or "").strip()
+        artist = str(res.get("artist", "") or "").strip()
+        sig = f"{title}|{artist}"
+        thumb = str(res.pop("thumb", "") or "")
+        cover_key = ""
+
+        if thumb.startswith("data:") and ";base64," in thumb:
+            try:
+                head, b64 = thumb.split(";base64,", 1)
+                ct = head[5:] or "image/jpeg"
+                raw = base64.b64decode(b64)
+                if len(raw) > 100:
+                    cover_key = hashlib.sha1(raw[:4096] + sig.encode("utf-8", errors="ignore")).hexdigest()[:12]
+                    self._remember_cover(cover_key, raw, ct)
+                    self._cover_track_sig = sig
+            except Exception as exc:
+                log.debug("SMTC cover decode failed: %s", exc)
+
+        if not cover_key and sig and sig == self._cover_track_sig and self._cover_bytes:
+            cover_key = self._cover_key
+
+        if not cover_key and sig and sig not in self._cover_miss_sigs and title:
+            raw, ct = self._fetch_itunes_cover(title, artist)
+            if raw:
+                cover_key = hashlib.sha1(raw[:4096] + sig.encode("utf-8", errors="ignore")).hexdigest()[:12]
+                self._remember_cover(cover_key, raw, ct or "image/jpeg")
+                self._cover_track_sig = sig
+                log.info("Cover art fetched via fallback for %r (%d bytes)", sig, len(raw))
+            else:
+                self._cover_miss_sigs.add(sig)
+                if len(self._cover_miss_sigs) > 64:
+                    self._cover_miss_sigs.clear()
+
+        if not cover_key and sig != self._cover_track_sig:
+            self._cover_bytes = b""
+            self._cover_key = ""
+            self._cover_track_sig = sig
+
+        res["coverKey"] = cover_key
+        if title:
+            self._record_history(sig, title, artist, cover_key)
+        res["history"] = [
+            {"title": h["title"], "artist": h["artist"], "coverKey": h["coverKey"]}
+            for h in self._media_history
+            if h.get("sig") != sig
+        ][:2]
+
+    async def handle_media_cover(self, request: web.Request) -> web.Response:
+        k = request.query.get("k", "").strip()
+        if k and k in self._cover_store:
+            raw, ct = self._cover_store[k]
+            return web.Response(
+                body=raw,
+                content_type=ct,
+                headers={"Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*"},
+            )
+        if not self._cover_bytes:
+            return web.Response(status=404, text="No cover", headers={"Access-Control-Allow-Origin": "*"})
+        return web.Response(
+            body=self._cover_bytes,
+            content_type=self._cover_ct or "image/jpeg",
+            headers={
+                "Cache-Control": "public, max-age=3600",
+                "Access-Control-Allow-Origin": "*",
+            },
+        )
+
+    async def handle_media_get(self, request: web.Request) -> web.Response:
+        force = request.query.get("force", "0") == "1"
+        now = time.monotonic()
+        if (force or (now - self._media_ts >= 1.8)) and not self._media_reading:
+            self._media_reading = True
+            loop = asyncio.get_running_loop()
+            try:
+                res = await loop.run_in_executor(self._cap_exec, _read_media_smtc)
+                if isinstance(res, dict):
+                    await loop.run_in_executor(self._cap_exec, self._update_cover_from_media, res)
+                    if force or (now - self._volume_ts >= 4.0) or self._volume_level < 0:
+                        vres = await loop.run_in_executor(self._cap_exec, _run_volume_ps, "get", -1)
+                        if vres.get("ok"):
+                            self._volume_level = int(vres.get("volume", -1))
+                            self._volume_muted = bool(vres.get("muted", False))
+                            self._volume_ts = time.monotonic()
+                    res["volume"] = self._volume_level
+                    res["muted"] = self._volume_muted
+                    self._media_cache = res
+                    self._media_ts = time.monotonic()
+            finally:
+                self._media_reading = False
+        return web.json_response(
+            self._media_cache,
+            headers={
+                "Access-Control-Allow-Origin": "*",
+                "Cache-Control": "no-store",
+            },
+        )
+
+    async def handle_media_volume(self, request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        loop = asyncio.get_running_loop()
+        if body.get("action") == "mute":
+            vres = await loop.run_in_executor(self._cap_exec, _run_volume_ps, "mute", -1)
+        else:
+            lvl = max(0, min(100, int(body.get("level", 50))))
+            vres = await loop.run_in_executor(self._cap_exec, _run_volume_ps, "set", lvl)
+        if vres.get("ok"):
+            self._volume_level = int(vres.get("volume", self._volume_level))
+            self._volume_muted = bool(vres.get("muted", self._volume_muted))
+            self._volume_ts = time.monotonic()
+            self._media_cache["volume"] = self._volume_level
+            self._media_cache["muted"] = self._volume_muted
+        return web.json_response(vres, headers={"Access-Control-Allow-Origin": "*"})
+
+    async def handle_media_action(self, request: web.Request) -> web.Response:
+        action = request.match_info.get("action", "").lower().strip()
+        if action not in MEDIA_VKS:
+            return web.json_response(
+                {"ok": False, "error": f"Unknown media action: {action}"},
+                status=400,
+                headers={"Access-Control-Allow-Origin": "*"},
+            )
+        vk, label = MEDIA_VKS[action]
+        ok = send_vk(vk, extended=True)
+        self._media_ts = 0.0  # force quick refresh on next poll
+        log.info("MEDIA %-14s (VK 0x%02X) ok=%s", label, vk, ok)
+        return web.json_response(
+            {"ok": ok, "action": action, "label": label},
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
+
     async def handle_actros_bg(self, request: web.Request) -> web.Response:
         if ACTROS_BG_PNG.exists():
             return web.FileResponse(
                 ACTROS_BG_PNG,
                 headers={
                     "Cache-Control": "public, max-age=604800",
+                    "Access-Control-Allow-Origin": "*",
+                },
+            )
+        return web.Response(status=404, text="Not found")
+
+    async def handle_static_asset(self, request: web.Request) -> web.Response:
+        name = request.match_info.get("name", "")
+        if name not in ("three.min.js", "dmg3d.js"):
+            return web.Response(status=404, text="Not found")
+        fp = APP_DIR / name
+        if fp.exists():
+            return web.FileResponse(
+                fp,
+                headers={
+                    "Content-Type": "application/javascript; charset=utf-8",
+                    "Cache-Control": "public, max-age=86400",
                     "Access-Control-Allow-Origin": "*",
                 },
             )
@@ -1705,6 +2172,14 @@ class CockpitServer:
                     self._manual_sync_req = True
                     self._last_pin_check = 0.0
                     log.info("Phone requested manual ETS2 pin sync")
+                elif cmd == "media" and action in MEDIA_VKS:
+                    vk, label = MEDIA_VKS[action]
+                    ok = send_vk(vk, extended=True)
+                    self._media_ts = 0.0
+                    log.info("MEDIA %-14s (VK 0x%02X) ok=%s", label, vk, ok)
+                    await ws.send_str(
+                        json.dumps({"type": "ack", "action": action, "cmd": "media", "ok": ok})
+                    )
                 elif cmd == "tap" and action in ACTION_KEYS:
                     if self.demo_mode:
                         self.demo.handle_action(action)
@@ -1767,7 +2242,12 @@ def create_app() -> web.Application:
     app.router.add_get("/api/route", srv.handle_route)
     app.router.add_get("/api/route_xy", srv.handle_route_xy)
     app.router.add_post("/api/sync_pin", srv.handle_sync_pin)
+    app.router.add_get("/api/media", srv.handle_media_get)
+    app.router.add_get("/api/media/cover", srv.handle_media_cover)
+    app.router.add_post("/api/media/volume", srv.handle_media_volume)
+    app.router.add_post("/api/media/{action}", srv.handle_media_action)
     app.router.add_get("/api/actros_bg.png", srv.handle_actros_bg)
+    app.router.add_get("/{name:three\\.min\\.js|dmg3d\\.js}", srv.handle_static_asset)
     app.router.add_get("/api/tile/{z}/{x}/{y}.png", srv.handle_tile)
     app.router.add_get("/stream/rear", srv.handle_stream_rear)
     app.router.add_get("/stream/map", srv.handle_stream_map)
